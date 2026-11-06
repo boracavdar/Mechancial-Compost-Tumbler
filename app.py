@@ -7,7 +7,7 @@ import math
 
 # =====================================================================
 # 📌 SİSTEM PARAMETRELERİ (IE VE ME ORTAK VERİ HAVUZU)
-# Kaynak: Project Report 1, Bölüm 4.1 (IE-1 ve ME-3 değerleri raporla aynıdır)
+# Kaynak: Project Report 1, Bölüm 4.1 (IE-1, IE-2, ME-1 ve ME-3 değerleri raporla aynıdır)
 # =====================================================================
 # IE-1 Parametreleri (Kapasite ve Talep Modeli)
 GUNLUK_YEMEK_PORSIYONU = 140        # IE-1: Pilot istasyon senaryosu (porsiyon/gün)
@@ -20,7 +20,7 @@ KALIS_SURESI_GUN = 20               # IE-2: Önerilen çizelge (Alternatif B) - 
 DOLUM_SURESI_GUN = 5                # IE-1/IE-2: Bir tamburun atık kabul ettiği gün sayısı
 
 # IE-2 Parametreleri (Çizelgeleme) - işletme denemesiyle kalibre edilecek
-KOMPOST_VERIM_ORANI = 0.45          # IE-2: Kütle dengesi hasat oranı (yer tutucu)
+KOMPOST_VERIM_ORANI = 0.38          # IE-2: Toplam karışıma göre hasat oranı (IE-1'in 2,8 t/yıl değerine karşılık gelir; pilotta kalibre edilecek)
 DONDURME_SURESI_DK = 5.0            # IE-2: Tambur başına günlük döndürme süresi (yer tutucu)
 GUNLUK_DOLUM_SURESI_DK = 15.0       # IE-2: Günlük atık ayırma + talaş karıştırma + yükleme (yer tutucu)
 BOSALTMA_SURESI_DK = 60.0           # IE-2: Parti başına boşaltma ve olgunlaştırma alanına taşıma (yer tutucu)
@@ -31,9 +31,10 @@ TAMBUR_BIRIM_MALIYETI_TL = 15000.0  # IE-3: Tambur başına CAPEX
 
 # ME Parametreleri
 TAMBUR_HACMI_L = 300.0              # IE-1/ME-1: Tambur iç hacmi (L)
-TAMBUR_YARICAPI_M = 0.35            # ME-3: İç yarıçap r1 (m)
-TAMBUR_UZUNLUK_M = 0.78             # ME-3: Tambur boyu L (m)
-BOS_TAMBUR_KUTLESI_KG = 35.0        # IE-1 → ME-2: Boş çelik tambur kütlesi varsayımı (kg)
+TAMBUR_YARICAPI_M = 0.30            # Ortak değer: iç yarıçap r1 (Ø600 mm, ME-1/ME-3)
+TAMBUR_UZUNLUK_M = 1.06             # Ortak değer: tambur iç boyu L (ME-1/ME-3)
+BOS_TAMBUR_KUTLESI_KG = 72.9        # ME-1: Boş tambur kütlesi (gövde, kapaklar, yalıtım)
+EN_KOTU_YOGUNLUK_KG_M3 = 800.0      # ME-1: Dayanım ve tork hesabındaki en kötü durum yoğunluğu
 INSAN_KOL_KUVVETI_N = 150.0         # ME-2: Operatör manuel çevirme kuvveti (N)
 KOL_UZUNLUGU_M = 0.3                # ME-2: Krank kolu uzunluğu (yer tutucu, m)
 HEDEF_IC_SICAKLIK_C = 60.0          # ME-3: Termofilik evre iç sıcaklık (°C)
@@ -113,7 +114,7 @@ st.set_page_config(page_title="MÜH401 Karar Destek Sistemi", layout="wide", pag
 st.title("♻️ Mekanik Kompost Tamburu - Karar Destek Sistemi (DSS)")
 
 # Kural 1: Geçici Veri Uyarısı
-st.warning("**DİKKAT:** IE-1 ve ME-3 parametreleri Project Report 1 ile uyumludur. ME-1, ME-2 ve IE-3 sekmelerindeki değerler ile işçilik süreleri, ilgili iş paketlerinden kesin veri gelene kadar yer tutucu (dummy) değerlerdir. Kayıtlı partiler test verisidir.")
+st.warning("**DİKKAT:** IE-1, IE-2, ME-1 ve ME-3 parametreleri Project Report 1 ile uyumludur. ME-2 ve IE-3 sekmelerindeki değerler ile işçilik süreleri, ilgili iş paketlerinden kesin veri gelene kadar yer tutucu (dummy) değerlerdir. Kayıtlı partiler test verisidir.")
 
 # --- SOL MENÜ: YENİ VERİ GİRİŞİ ---
 st.sidebar.header("📥 Operasyonel Veri Girişi (Batch)")
@@ -327,7 +328,7 @@ with tab_ie3:
 # -----------------------------------------------------------
 with tab_me1:
     st.header("ME-1: Kütle, Statik Dayanım ve Şaft Tasarımı")
-    st.markdown("Tambur hacmi, dönen kütle ve şaft eğilme gerilmesi. **Malzeme ve gerilme sonuçları ME-1 ekibinden beklenmektedir.**")
+    st.markdown("Tambur hacmi, dönen kütle ve şaft eğilme gerilmesi. **Malzeme ve mil sonuçları ME-1 raporundan alınmıştır; ortak tambur ölçüsü Ø600 × 1060 mm'dir.**")
 
     tambur_hacmi = math.pi * (TAMBUR_YARICAPI_M ** 2) * TAMBUR_UZUNLUK_M
     donen_kutle = MAKS_KARISIM_KG + BOS_TAMBUR_KUTLESI_KG
@@ -341,30 +342,30 @@ with tab_me1:
 
     col_m1_2.metric("Maks. Islak Karışım (M_max)", f"{MAKS_KARISIM_KG:.2f} kg")
     col_m1_2.metric("Toplam Dönen Kütle", f"{donen_kutle:.2f} kg")
-    col_m1_2.metric("Malzeme / Akma Dayanımı", "St37 ≈ 235 MPa (yer tutucu)")
+    col_m1_2.metric("Malzeme / Akma Dayanımı", "AISI 304 ≈ 215 MPa, Ø55 mm mil (ME-1)")
 
 # -----------------------------------------------------------
 # SEKME 6: ME-2 KİNEMATİK
 # -----------------------------------------------------------
 with tab_me2:
     st.header("ME-2: Kinematik Analiz ve Redüktör (Dişli) Tasarımı")
-    st.markdown("Manuel döndürme için tork ihtiyacı ve dişli oranı. Aşağıdaki değer, tüm kütlenin tambur çeperinde tek tarafta toplandığını varsayan **kötümser üst sınırdır**; kütle merkezi kaçıklığı ve sürtünmeyi içeren model ME-2 ekibinden beklenmektedir.")
+    st.markdown("Manuel döndürme için tork ihtiyacı ve dişli oranı. Tork, ME-1'deki en kötü durumdur (yarı dolu tambur, 800 kg/m³, yarım daire ağırlık merkezi); sürtünme ve dişli verimini içeren model ME-2 ekibinden beklenmektedir.")
 
-    donen_kutle = MAKS_KARISIM_KG + BOS_TAMBUR_KUTLESI_KG
-    gerekli_tork = donen_kutle * 9.81 * TAMBUR_YARICAPI_M
+    yarim_dolu_kutle = TAMBUR_HACMI_L / 1000 * EN_KOTU_YOGUNLUK_KG_M3 / 2
+    gerekli_tork = yarim_dolu_kutle * 9.81 * 4 * TAMBUR_YARICAPI_M / (3 * math.pi)
     insan_torku = INSAN_KOL_KUVVETI_N * KOL_UZUNLUGU_M
     reduksiyon_orani = math.ceil(gerekli_tork / insan_torku)
 
-    st.latex(r"T_{\ddot{u}st} = m_{d\ddot{o}nen} \cdot g \cdot r_{tambur}")
+    st.latex(r"T_{max} = m_{yar\i m} \cdot g \cdot \frac{4R}{3\pi}")
     st.latex(r"T_{operator} = F_{insan} \cdot L_{kol}")
-    st.latex(r"\text{Redüksiyon Oranı} (i) = \left\lceil \frac{T_{gerekli}}{T_{operator}} \right\rceil")
+    st.latex(r"\text{Redüksiyon Oranı} (i) = \left\lceil \frac{T_{max}}{T_{operator}} \right\rceil")
 
     col_m2_1, col_m2_2 = st.columns(2)
-    col_m2_1.metric("Tork Üst Sınırı", f"~{gerekli_tork:.1f} Nm")
+    col_m2_1.metric("En Büyük Dengesizlik Torku (ME-1)", f"~{gerekli_tork:.1f} Nm")
     col_m2_1.metric("Operatör Kol Kuvveti (Girdi)", f"{INSAN_KOL_KUVVETI_N} N")
 
     col_m2_2.metric("Operatör Tork Üretimi", f"{insan_torku:.1f} Nm")
-    col_m2_2.metric("Dişli Oranı Üst Sınırı (i)", f"1 : {reduksiyon_orani}")
+    col_m2_2.metric("Minimum Dişli Oranı (sürtünme hariç)", f"1 : {reduksiyon_orani}")
 
 # -----------------------------------------------------------
 # SEKME 7: ME-3 TERMODİNAMİK
