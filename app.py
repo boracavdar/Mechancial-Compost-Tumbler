@@ -36,7 +36,11 @@ TAMBUR_UZUNLUK_M = 1.06             # Ortak değer: tambur iç boyu L (ME-1/ME-3
 BOS_TAMBUR_KUTLESI_KG = 72.9        # ME-1: Boş tambur kütlesi (gövde, kapaklar, yalıtım)
 EN_KOTU_YOGUNLUK_KG_M3 = 800.0      # ME-1: Dayanım ve tork hesabındaki en kötü durum yoğunluğu
 INSAN_KOL_KUVVETI_N = 150.0         # ME-2: Operatör manuel çevirme kuvveti (N)
-KOL_UZUNLUGU_M = 0.3                # ME-2: Krank kolu uzunluğu (yer tutucu, m)
+KOL_UZUNLUGU_M = 0.3                # ME-2: Krank kolu uzunluğu (varsayım, m)
+ME2_ISLAK_YUK_KG = 107.0            # ME-2: Tork hesabındaki ıslak yük (kg)
+ME2_MOMENT_KOLU_M = 0.20            # ME-2: Ağırlık merkezinin moment kolu (varsayım, m)
+ME2_DISLI_VERIMI = 0.85             # ME-2: Dişli kutusu verimi (varsayım)
+ME2_SECILEN_ORAN = 10               # ME-2: Seçilen dişli oranı
 HEDEF_IC_SICAKLIK_C = 60.0          # ME-3: Termofilik evre iç sıcaklık (°C)
 DIS_ORTAM_SICAKLIK_C = 0.0          # ME-3: Kış şartları dış ortam (°C)
 CELIK_KALINLIGI_M = 0.002           # ME-3: AISI 304 gövde kalınlığı (m)
@@ -114,7 +118,7 @@ st.set_page_config(page_title="MÜH401 Karar Destek Sistemi", layout="wide", pag
 st.title("♻️ Mekanik Kompost Tamburu - Karar Destek Sistemi (DSS)")
 
 # Kural 1: Geçici Veri Uyarısı
-st.warning("**DİKKAT:** IE-1, IE-2, ME-1 ve ME-3 parametreleri Project Report 1 ile uyumludur. ME-2 ve IE-3 sekmelerindeki değerler ile işçilik süreleri, ilgili iş paketlerinden kesin veri gelene kadar yer tutucu (dummy) değerlerdir. Kayıtlı partiler test verisidir.")
+st.warning("**DİKKAT:** IE-1, IE-2, ME-1, ME-2 ve ME-3 parametreleri Project Report 1 ile uyumludur. IE-3 sekmesindeki değerler ile işçilik süreleri, ilgili iş paketlerinden kesin veri gelene kadar yer tutucu (dummy) değerlerdir. Kayıtlı partiler test verisidir.")
 
 # --- SOL MENÜ: YENİ VERİ GİRİŞİ ---
 st.sidebar.header("📥 Operasyonel Veri Girişi (Batch)")
@@ -349,23 +353,26 @@ with tab_me1:
 # -----------------------------------------------------------
 with tab_me2:
     st.header("ME-2: Kinematik Analiz ve Redüktör (Dişli) Tasarımı")
-    st.markdown("Manuel döndürme için tork ihtiyacı ve dişli oranı. Tork, ME-1'deki en kötü durumdur (yarı dolu tambur, 800 kg/m³, yarım daire ağırlık merkezi); sürtünme ve dişli verimini içeren model ME-2 ekibinden beklenmektedir.")
+    st.markdown("Elle döndürme için tork ihtiyacı ve dişli oranı (Project Report 1, Bölüm 4.1.3). Moment kolu, kol kuvveti, kol uzunluğu ve verim ön tasarım varsayımlarıdır; yatak sürtünmesi henüz dahil değildir.")
 
-    yarim_dolu_kutle = TAMBUR_HACMI_L / 1000 * EN_KOTU_YOGUNLUK_KG_M3 / 2
-    gerekli_tork = yarim_dolu_kutle * 9.81 * 4 * TAMBUR_YARICAPI_M / (3 * math.pi)
+    gerekli_tork = ME2_ISLAK_YUK_KG * 9.81 * ME2_MOMENT_KOLU_M
     insan_torku = INSAN_KOL_KUVVETI_N * KOL_UZUNLUGU_M
-    reduksiyon_orani = math.ceil(gerekli_tork / insan_torku)
+    minimum_oran = gerekli_tork / (insan_torku * ME2_DISLI_VERIMI)
+    cikis_torku = insan_torku * ME2_SECILEN_ORAN * ME2_DISLI_VERIMI
+    gerekli_kuvvet = gerekli_tork / (KOL_UZUNLUGU_M * ME2_SECILEN_ORAN * ME2_DISLI_VERIMI)
 
-    st.latex(r"T_{max} = m_{yar\i m} \cdot g \cdot \frac{4R}{3\pi}")
-    st.latex(r"T_{operator} = F_{insan} \cdot L_{kol}")
-    st.latex(r"\text{Redüksiyon Oranı} (i) = \left\lceil \frac{T_{max}}{T_{operator}} \right\rceil")
+    st.latex(r"T = m \cdot g \cdot d")
+    st.latex(r"T_{input} = F \cdot L")
+    st.latex(r"i_{min} = \frac{T}{T_{input} \cdot \eta}")
 
     col_m2_1, col_m2_2 = st.columns(2)
-    col_m2_1.metric("En Büyük Dengesizlik Torku (ME-1)", f"~{gerekli_tork:.1f} Nm")
-    col_m2_1.metric("Operatör Kol Kuvveti (Girdi)", f"{INSAN_KOL_KUVVETI_N} N")
+    col_m2_1.metric("Gerekli Tork", f"{gerekli_tork:.2f} Nm")
+    col_m2_1.metric("Operatör Torku", f"{insan_torku:.1f} Nm")
+    col_m2_1.metric("Minimum Dişli Oranı", f"{minimum_oran:.2f} : 1")
 
-    col_m2_2.metric("Operatör Tork Üretimi", f"{insan_torku:.1f} Nm")
-    col_m2_2.metric("Minimum Dişli Oranı (sürtünme hariç)", f"1 : {reduksiyon_orani}")
+    col_m2_2.metric("Seçilen Dişli Oranı", f"{ME2_SECILEN_ORAN} : 1")
+    col_m2_2.metric("Çıkış Torku", f"{cikis_torku:.1f} Nm", f"Güvenlik oranı {cikis_torku / gerekli_tork:.2f}")
+    col_m2_2.metric("Gerekli El Kuvveti", f"{gerekli_kuvvet:.2f} N")
 
 # -----------------------------------------------------------
 # SEKME 7: ME-3 TERMODİNAMİK
