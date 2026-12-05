@@ -7,27 +7,34 @@ import math
 
 # =====================================================================
 # 📌 SİSTEM PARAMETRELERİ (IE VE ME ORTAK VERİ HAVUZU)
-# Kaynak: Project Report 1, Bölüm 4.1 (IE-1, IE-2, ME-1 ve ME-3 değerleri raporla aynıdır)
+# Kaynak: 22 Kasım 2026'da dondurulan ortak değerler (IE-1 güncel raporu, A1 yolu)
 # =====================================================================
 # IE-1 Parametreleri (Kapasite ve Talep Modeli)
-GUNLUK_YEMEK_PORSIYONU = 140        # IE-1: Pilot istasyon senaryosu (porsiyon/gün)
-PORSIYON_BASINA_ATIK_KG = 0.12      # IE-1: Tasarım varsayımı, sahada tartımla doğrulanacak (kg/porsiyon)
-TALAS_ORANI = 0.20                  # IE-1: Islak atık başına kuru talaş (kg/kg), r_c
+GUNLUK_YEMEK_PORSIYONU = 125        # IE-1 A1: 4 tamburla pilot kapasite (porsiyon/gün); 140'ta 5. tambur gerekir
+PORSIYON_BASINA_ATIK_KG = 0.12      # IE-1: Literatüre dayalı tasarım varsayımı, ±%25 duyarlılık (kg/porsiyon)
+TALAS_ORANI = 0.33                  # IE-1: Islak atık başına hava kurusu talaş (kg/kg), r_c; C:N 25,9, nem %58,9
 YIGIN_YOGUNLUGU_KG_L = 0.55         # IE-1: Karışım yığın yoğunluğu (kg/L)
 DOLULUK_ORANI = 0.65                # IE-1: Tambur doluluk oranı f (%35 hava boşluğu)
-DONGU_SURESI_GUN = 21               # IE-1: Kapasite modelindeki kalış süresi (gün)
-KALIS_SURESI_GUN = 20               # IE-2: Önerilen çizelge (Alternatif B) - tamburda kalış süresi (gün)
+DONGU_SURESI_GUN = 20               # IE-1: Kapasite modelindeki kalış süresi (gün); 21 gün kaldırıldı
+KALIS_SURESI_GUN = 20               # IE-2: Tamburda kalış süresi (5 dolum + 15 kapalı, gün)
 DOLUM_SURESI_GUN = 5                # IE-1/IE-2: Bir tamburun atık kabul ettiği gün sayısı
+YILLIK_CALISMA_GUNU = 365           # IE-1/IE-3: Yemekhane her gün açık (gün/yıl)
 
 # IE-2 Parametreleri (Çizelgeleme) - işletme denemesiyle kalibre edilecek
-KOMPOST_VERIM_ORANI = 0.38          # IE-2: Toplam karışıma göre hasat oranı (IE-1'in 2,8 t/yıl değerine karşılık gelir; pilotta kalibre edilecek)
-DONDURME_SURESI_DK = 5.0            # IE-2: Tambur başına günlük döndürme süresi (yer tutucu)
+KOMPOST_VERIM_ORANI = 0.40          # IE-1: Toplam karışıma göre olgun kompost oranı Y_mix (IE-1, IE-2, IE-3 ortak)
+DONDURME_SURESI_DK = 1.0            # IE-2: Tambur başına günlük döndürme süresi (ME-2: yaklaşık 60 s)
 GUNLUK_DOLUM_SURESI_DK = 15.0       # IE-2: Günlük atık ayırma + talaş karıştırma + yükleme (yer tutucu)
 BOSALTMA_SURESI_DK = 60.0           # IE-2: Parti başına boşaltma ve olgunlaştırma alanına taşıma (yer tutucu)
 
-# IE-3 Parametreleri - IE-3 ekibinden kesin veri bekleniyor (yer tutucu)
-GUBRE_KG_FIYATI_TL = 5.0            # IE-3: Kompost kg bazlı tasarruf değeri
-TAMBUR_BIRIM_MALIYETI_TL = 15000.0  # IE-3: Tambur başına CAPEX
+# IE-3 Parametreleri (Azra, 3 Aralık: 3 tedarikçiden tarihli piyasa fiyatları)
+GUBRE_KG_FIYATI_TL = 15.42          # IE-3: İkame edilen organik gübre fiyatı (TL/kg)
+BERTARAF_TASARRUFU_TL_KG = 3.41     # IE-3: Atık bertaraf tarifesi + çöp torbası tasarrufu (TL/kg ham atık)
+TAMBUR_BIRIM_MALIYETI_TL = 50223.85 # IE-3: Tambur başına malzeme, redüktör ve atölye maliyeti (TL)
+SAHA_HAZIRLIK_TL = 12000.0          # IE-3: Beton zemin ve olgunlaştırma sundurması (TL, bir kez)
+BAKIM_ORANI = 0.03                  # IE-3: Yıllık bakım, CAPEX'in %3'ü
+TALAS_LOJISTIK_TL = 3600.0          # IE-3: Yıllık talaş taşıma rezervi (TL)
+SAATLIK_ISCILIK_TL = 178.73         # IE-3: 2026 asgari ücret işveren maliyeti / 225 saat (TL/saat)
+MARR = 0.12                         # IE-3: İskonto oranı
 
 # ME Parametreleri
 TAMBUR_HACMI_L = 300.0              # IE-1/ME-1: Tambur iç hacmi (L)
@@ -36,14 +43,15 @@ TAMBUR_UZUNLUK_M = 1.06             # Ortak değer: tambur iç boyu L (ME-1/ME-3
 BOS_TAMBUR_KUTLESI_KG = 72.9        # ME-1: Boş tambur kütlesi (gövde, kapaklar, yalıtım)
 EN_KOTU_YOGUNLUK_KG_M3 = 800.0      # ME-1: Dayanım ve tork hesabındaki en kötü durum yoğunluğu
 INSAN_KOL_KUVVETI_N = 150.0         # ME-2: Operatör manuel çevirme kuvveti (N)
-KOL_UZUNLUGU_M = 0.3                # ME-2: Krank kolu uzunluğu (varsayım, m)
-ME2_ISLAK_YUK_KG = 107.0            # ME-2: Tork hesabındaki ıslak yük (kg)
-ME2_MOMENT_KOLU_M = 0.20            # ME-2: Ağırlık merkezinin moment kolu (varsayım, m)
-ME2_DISLI_VERIMI = 0.85             # ME-2: Dişli kutusu verimi (varsayım)
-ME2_SECILEN_ORAN = 10               # ME-2: Seçilen dişli oranı
+KOL_UZUNLUGU_M = 0.4                # ME-2: Krank kolu uzunluğu (ME-1 ve ME-2 ortak, m)
+ME2_DISLI_VERIMI = 0.85             # ME-2: Dişli kutusu verimi (varsayım; sonsuz vidada katalogdan doğrulanacak)
+ME2_SECILEN_ORAN = 10               # ME-2: Seçilen dişli oranı (Çifcioğlu CFC 110 sonsuz vidalı, ön seçim)
+ME2_YATAK_SURTUNMESI_NM = 0.1       # ME-2: Yatak sürtünme torku (N·m)
+ME2_REDUKTOR = "Çifcioğlu CFC 110 sonsuz vidalı, 10:1"
 HEDEF_IC_SICAKLIK_C = 60.0          # ME-3: Termofilik evre iç sıcaklık (°C)
 DIS_ORTAM_SICAKLIK_C = 0.0          # ME-3: Kış şartları dış ortam (°C)
 CELIK_KALINLIGI_M = 0.002           # ME-3: AISI 304 gövde kalınlığı (m)
+KAPAK_KALINLIGI_M = 0.003           # ME-1/ME-3: Uç kapak kalınlığı (m)
 CELIK_K_KATSAYISI = 15.0            # ME-3: Paslanmaz çelik ısı iletim katsayısı (W/m.K)
 YALITIM_K_KATSAYISI = 0.026         # ME-3: Poliüretan köpük ısı iletim katsayısı (W/m.K)
 H_IC = 25.0                         # ME-3: İç taşınım katsayısı (W/m².K)
@@ -111,14 +119,19 @@ def isi_kaybi_w(yalitim_mm):
     r_celik = math.log(r2 / r1) / (2 * math.pi * CELIK_K_KATSAYISI * L)
     r_yalitim = math.log(r3 / r2) / (2 * math.pi * YALITIM_K_KATSAYISI * L)
     r_dis = 1 / (2 * math.pi * r3 * L * H_DIS)
-    return (HEDEF_IC_SICAKLIK_C - DIS_ORTAM_SICAKLIK_C) / (r_ic + r_celik + r_yalitim + r_dis)
+    dT = HEDEF_IC_SICAKLIK_C - DIS_ORTAM_SICAKLIK_C
+    q_govde = dT / (r_ic + r_celik + r_yalitim + r_dis)
+    # İki uç kapak: tek boyutlu düzlem duvar, iç dairesel alan; iki kapak paralel
+    a_kapak = math.pi * r1 ** 2
+    r_kapak = (1 / H_IC + KAPAK_KALINLIGI_M / CELIK_K_KATSAYISI + (yalitim_mm / 1000) / YALITIM_K_KATSAYISI + 1 / H_DIS) / a_kapak
+    return q_govde + 2 * dT / r_kapak
 
 # --- ARAYÜZ ANA AYARLARI ---
 st.set_page_config(page_title="MÜH401 Karar Destek Sistemi", layout="wide", page_icon="⚙️")
 st.title("♻️ Mekanik Kompost Tamburu - Karar Destek Sistemi (DSS)")
 
 # Kural 1: Geçici Veri Uyarısı
-st.warning("**DİKKAT:** IE-1, IE-2, ME-1, ME-2 ve ME-3 parametreleri Project Report 1 ile uyumludur. IE-3 sekmesindeki değerler ile işçilik süreleri, ilgili iş paketlerinden kesin veri gelene kadar yer tutucu (dummy) değerlerdir. Kayıtlı partiler test verisidir.")
+st.warning("**DİKKAT:** Parametreler 26 Kasım'da duyurulan ortak değerlerdir (125 porsiyon, talaş 0,33, 4 tambur, 20 gün). Yükleme ve boşaltma süreleri pilotta ölçülene kadar varsayımdır. Kayıtlı partiler test verisidir.")
 
 # --- SOL MENÜ: YENİ VERİ GİRİŞİ ---
 st.sidebar.header("📥 Operasyonel Veri Girişi (Batch)")
@@ -203,7 +216,7 @@ with tab_wbs:
 # -----------------------------------------------------------
 with tab_ie1:
     st.header("IE-1: Tesis Kapasite ve Talep Modellemesi")
-    st.markdown("Günlük porsiyon sayısından günlük karışım hacmine, oradan 21 günlük kalış süresi boyunca gereken tambur adedine geçiş (Project Report 1, Denklem 2-8).")
+    st.markdown("Günlük porsiyon sayısından günlük karışım hacmine, oradan {DONGU_SURESI_GUN} günlük kalış süresi boyunca gereken tambur adedine geçiş (IE-1 kapasite modeli).".format(DONGU_SURESI_GUN=DONGU_SURESI_GUN))
 
     st.latex(r"W_{day} = N \cdot w \qquad M_{day} = W_{day}(1 + r_c) \qquad V_{day} = M_{day} / d")
     st.latex(r"V_{eff} = V_{drum} \cdot f \qquad K = \left\lceil \frac{V_{day} \cdot T_{cycle}}{V_{eff}} \right\rceil")
@@ -213,7 +226,7 @@ with tab_ie1:
     c1.metric("Günlük Ham Atık (W_day)", f"{GUNLUK_ATIK_KG:.2f} kg")
     c2.metric("Günlük Karışım (M_day)", f"{GUNLUK_KARISIM_KG:.2f} kg")
     c2.metric("Günlük Karışım Hacmi (V_day)", f"{GUNLUK_KARISIM_L:.2f} L")
-    c3.metric("21 Günlük Hacim İhtiyacı", f"{GUNLUK_KARISIM_L * DONGU_SURESI_GUN:.2f} L")
+    c3.metric(f"{DONGU_SURESI_GUN} Günlük Hacim İhtiyacı", f"{GUNLUK_KARISIM_L * DONGU_SURESI_GUN:.2f} L")
     c3.metric("Gerekli Tambur Adedi (K)", f"{TAMBUR_SAYISI} × {TAMBUR_HACMI_L:.0f} L")
 
 # -----------------------------------------------------------
@@ -254,7 +267,7 @@ with tab_ie2:
     st.plotly_chart(fig_plan, width="stretch")
 
     gunluk_isgucu_dk = k_plan * DONDURME_SURESI_DK + GUNLUK_DOLUM_SURESI_DK + BOSALTMA_SURESI_DK / f_plan
-    st.metric("Tahmini Günlük İşgücü (yer tutucu süreler)", f"{gunluk_isgucu_dk:.0f} dk/gün ≈ {gunluk_isgucu_dk / 60:.2f} adam-saat")
+    st.metric("Tahmini Günlük İşgücü (yükleme ve boşaltma süreleri varsayım)", f"{gunluk_isgucu_dk:.0f} dk/gün ≈ {gunluk_isgucu_dk / 60:.2f} adam-saat")
 
     # --- Gerçekleşen partiler ---
     st.subheader("Kayıtlı Partiler")
@@ -310,18 +323,31 @@ with tab_ie2:
 # -----------------------------------------------------------
 with tab_ie3:
     st.header("IE-3: Mühendislik Ekonomisi ve Yatırım Getirisi (ROI)")
-    st.markdown("Sabit sermaye yatırımı (CAPEX) ile süreç çıktılarından elde edilecek finansal faydanın başa baş noktası analizi. **Birim maliyet ve gübre fiyatı IE-3 ekibinden beklenen yer tutucu değerlerdir.**")
+    st.markdown("Yatırım (CAPEX), yıllık işletme maliyeti (OPEX) ve gübre ile atık bertarafından sağlanan tasarrufla geri ödeme analizi. Fiyatlar IE-3'ün tarihli piyasa araştırmasından alınmıştır.")
 
-    toplam_capex = TAMBUR_SAYISI * TAMBUR_BIRIM_MALIYETI_TL
-    yillik_kompost_kg = GUNLUK_KARISIM_KG * 365 * KOMPOST_VERIM_ORANI
-    yillik_tasarruf = yillik_kompost_kg * GUBRE_KG_FIYATI_TL
-    st.latex(r"CAPEX = K \times C_{unit}")
-    st.latex(r"S_{annual} = M_{harvest,annual} \times P_{fertilizer}")
+    toplam_capex = TAMBUR_SAYISI * TAMBUR_BIRIM_MALIYETI_TL + SAHA_HAZIRLIK_TL
+    yillik_atik_kg = GUNLUK_ATIK_KG * YILLIK_CALISMA_GUNU
+    yillik_kompost_kg = GUNLUK_KARISIM_KG * YILLIK_CALISMA_GUNU * KOMPOST_VERIM_ORANI
+    yillik_tasarruf = yillik_kompost_kg * GUBRE_KG_FIYATI_TL + yillik_atik_kg * BERTARAF_TASARRUFU_TL_KG
+    yillik_isgucu_saat = (TAMBUR_SAYISI * DONDURME_SURESI_DK + GUNLUK_DOLUM_SURESI_DK + BOSALTMA_SURESI_DK / DOLUM_SURESI_GUN) * YILLIK_CALISMA_GUNU / 60
+    senaryo = st.radio("İşçilik senaryosu", ["Mevcut personel (ek işçilik maliyeti yok)", "Yeni personel (saatlik ücretle)"], horizontal=True)
+    iscilik = 0.0 if senaryo.startswith("Mevcut") else yillik_isgucu_saat * SAATLIK_ISCILIK_TL
+    yillik_opex = toplam_capex * BAKIM_ORANI + TALAS_LOJISTIK_TL + iscilik
+    net_nakit = yillik_tasarruf - yillik_opex
+    anuite = (1 - (1 + MARR) ** -5) / MARR
+    npv5 = -toplam_capex + net_nakit * anuite
+    roi5 = (5 * net_nakit - toplam_capex) / toplam_capex
+
+    st.latex(r"CAPEX = K \times C_{tambur} + C_{saha} \qquad S = M_{kompost} P_{gübre} + M_{atık} P_{bertaraf}")
+    st.latex(r"SPP = \frac{CAPEX}{S - OPEX} \qquad ROI_5 = \frac{5(S - OPEX) - CAPEX}{CAPEX}")
 
     c1, c2, c3 = st.columns(3)
-    c1.metric(f"Toplam CAPEX ({TAMBUR_SAYISI} Tambur)", f"{toplam_capex:,.2f} ₺")
-    c2.metric("Yıllık Kompost / Tasarruf", f"{yillik_kompost_kg:,.0f} kg", f"+ {yillik_tasarruf:,.2f} ₺")
-    c3.metric("Basit Geri Ödeme (OPEX hariç)", f"{toplam_capex / yillik_tasarruf:.1f} yıl")
+    c1.metric(f"Toplam CAPEX ({TAMBUR_SAYISI} Tambur)", f"{toplam_capex:,.0f} ₺")
+    c1.metric("Yıllık OPEX", f"{yillik_opex:,.0f} ₺", f"İşçilik {iscilik:,.0f} ₺ ({yillik_isgucu_saat:.0f} saat)", delta_color="off")
+    c2.metric("Yıllık Tasarruf", f"{yillik_tasarruf:,.0f} ₺", f"{yillik_kompost_kg:,.0f} kg kompost, {yillik_atik_kg:,.0f} kg atık", delta_color="off")
+    c2.metric("Yıllık Net Nakit Akışı", f"{net_nakit:,.0f} ₺")
+    c3.metric("Basit Geri Ödeme", f"{toplam_capex / net_nakit:.1f} yıl" if net_nakit > 0 else "Geri ödemiyor")
+    c3.metric("5 Yıllık ROI / NBD (%12)", f"%{roi5 * 100:.0f}", f"NBD {npv5:,.0f} ₺", delta_color="off")
 
     if not df.empty:
         toplam_beklenen_gubre = (df['atik_miktari_kg'] + df['karbon_miktari_kg']).sum() * KOMPOST_VERIM_ORANI
@@ -353,36 +379,53 @@ with tab_me1:
 # -----------------------------------------------------------
 with tab_me2:
     st.header("ME-2: Kinematik Analiz ve Redüktör (Dişli) Tasarımı")
-    st.markdown("Elle döndürme için tork ihtiyacı ve dişli oranı (Project Report 1, Bölüm 4.1.3). Moment kolu, kol kuvveti, kol uzunluğu ve verim ön tasarım varsayımlarıdır; yatak sürtünmesi henüz dahil değildir.")
+    st.markdown("Elle döndürme için dengesiz tork, dişli oranı ve gereken el kuvveti. Dengesiz tork ME-1 ve ME-2'nin ortak değeridir: üst sınır yarı dolu tambur ve 800 kg/m³ ile, normal değer %65 doluluk ve 550 kg/m³ ile hesaplanır (ideal silindir ve homojen yoğunluk varsayımı).")
 
-    gerekli_tork = ME2_ISLAK_YUK_KG * 9.81 * ME2_MOMENT_KOLU_M
+    # Dengesiz tork: malzemenin yarım daire (üst sınır) veya %65'lik daire kesiti olarak duvara yığıldığı durum
+    r = TAMBUR_YARICAPI_M
+    hacim_m3 = math.pi * r ** 2 * TAMBUR_UZUNLUK_M
+    m_ust = hacim_m3 * 0.5 * EN_KOTU_YOGUNLUK_KG_M3
+    tork_ust = m_ust * 9.81 * 4 * r / (3 * math.pi)
+    alt, ust = math.pi, 2 * math.pi            # %65 doluluk için kesit açısı (θ − sinθ = 2π·f)
+    for _ in range(60):
+        orta = (alt + ust) / 2
+        if orta - math.sin(orta) < 2 * math.pi * DOLULUK_ORANI:
+            alt = orta
+        else:
+            ust = orta
+    teta = (alt + ust) / 2
+    kacik_nominal = 4 * r * math.sin(teta / 2) ** 3 / (3 * (teta - math.sin(teta)))
+    tork_nominal = MAKS_KARISIM_KG * 9.81 * kacik_nominal
+
+    gerekli_tork = tork_ust + ME2_YATAK_SURTUNMESI_NM
     insan_torku = INSAN_KOL_KUVVETI_N * KOL_UZUNLUGU_M
     minimum_oran = gerekli_tork / (insan_torku * ME2_DISLI_VERIMI)
     cikis_torku = insan_torku * ME2_SECILEN_ORAN * ME2_DISLI_VERIMI
     gerekli_kuvvet = gerekli_tork / (KOL_UZUNLUGU_M * ME2_SECILEN_ORAN * ME2_DISLI_VERIMI)
 
-    st.latex(r"T = m \cdot g \cdot d")
-    st.latex(r"T_{input} = F \cdot L")
-    st.latex(r"i_{min} = \frac{T}{T_{input} \cdot \eta}")
+    st.latex(r"T_{max} = m_{1/2} \cdot g \cdot \frac{4R}{3\pi} \qquad T_{input} = F \cdot L_{krank}")
+    st.latex(r"i_{min} = \frac{T_{max} + T_{f}}{T_{input} \cdot \eta} \qquad F_{gerekli} = \frac{T_{max} + T_{f}}{L_{krank} \cdot i \cdot \eta}")
 
     col_m2_1, col_m2_2 = st.columns(2)
-    col_m2_1.metric("Gerekli Tork", f"{gerekli_tork:.2f} Nm")
-    col_m2_1.metric("Operatör Torku", f"{insan_torku:.1f} Nm")
+    col_m2_1.metric("Dengesiz Tork (üst sınır)", f"{tork_ust:.0f} Nm", f"Normal yükte {tork_nominal:.0f} Nm", delta_color="off")
+    col_m2_1.metric("Operatör Torku", f"{insan_torku:.0f} Nm", f"{INSAN_KOL_KUVVETI_N:.0f} N × {KOL_UZUNLUGU_M} m krank", delta_color="off")
     col_m2_1.metric("Minimum Dişli Oranı", f"{minimum_oran:.2f} : 1")
 
-    col_m2_2.metric("Seçilen Dişli Oranı", f"{ME2_SECILEN_ORAN} : 1")
-    col_m2_2.metric("Çıkış Torku", f"{cikis_torku:.1f} Nm", f"Güvenlik oranı {cikis_torku / gerekli_tork:.2f}")
-    col_m2_2.metric("Gerekli El Kuvveti", f"{gerekli_kuvvet:.2f} N")
+    col_m2_2.metric("Seçilen Redüktör", ME2_REDUKTOR)
+    col_m2_2.metric("Çıkış Torku", f"{cikis_torku:.0f} Nm", f"Tork payı {cikis_torku / gerekli_tork:.1f} kat")
+    col_m2_2.metric("Gerekli El Kuvveti", f"{gerekli_kuvvet:.0f} N", f"Sınır {INSAN_KOL_KUVVETI_N:.0f} N", delta_color="off")
+    st.caption(f"Yatak sürtünmesi {ME2_YATAK_SURTUNMESI_NM} N·m olarak eklendi. Dişli verimi %{ME2_DISLI_VERIMI*100:.0f} varsayımdır; sonsuz vidalı redüktörde katalog değeriyle doğrulanacaktır.")
 
 # -----------------------------------------------------------
 # SEKME 7: ME-3 TERMODİNAMİK
 # -----------------------------------------------------------
 with tab_me3:
     st.header("ME-3: Termodinamik ve Isı Transferi Analizi")
-    st.markdown("Termofilik evrenin korunması için silindirik çok katmanlı ısıl direnç ağı (iç taşınım + AISI 304 çelik + poliüretan + dış doğal taşınım).")
+    st.markdown("Termofilik evrenin korunması için gövde ve iki uç kapaktan olan yüzey ısı kaybı (iç taşınım + AISI 304 çelik + poliüretan + dış doğal taşınım).")
 
-    st.latex(r"R_{total} = \frac{1}{2\pi r_1 L h_{in}} + \frac{\ln(r_2/r_1)}{2\pi k_{steel} L} + \frac{\ln(r_3/r_2)}{2\pi k_{ins} L} + \frac{1}{2\pi r_3 L h_{out}}")
-    st.latex(r"\dot{Q}_{loss} = \frac{T_{inner} - T_{ambient}}{R_{total}}")
+    st.latex(r"R_{cyl} = \frac{1}{2\pi r_1 L h_{in}} + \frac{\ln(r_2/r_1)}{2\pi k_{steel} L} + \frac{\ln(r_3/r_2)}{2\pi k_{ins} L} + \frac{1}{2\pi r_3 L h_{out}}")
+    st.latex(r"R_{cap} = \frac{1}{\pi r_1^2}\left(\frac{1}{h_{in}} + \frac{t_{cap}}{k_{steel}} + \frac{t_{ins}}{k_{ins}} + \frac{1}{h_{out}}\right)")
+    st.latex(r"\dot{Q}_{loss} = \frac{T_{inner} - T_{ambient}}{R_{cyl}} + 2\,\frac{T_{inner} - T_{ambient}}{R_{cap}}")
 
     yalitim_mm = st.slider("Poliüretan yalıtım kalınlığı (mm)", 0, 100, SECILEN_YALITIM_MM, step=5)
     q_yalitimsiz = isi_kaybi_w(0)
@@ -398,4 +441,4 @@ with tab_me3:
     fig_isi = px.line(pd.DataFrame({"Yalıtım (mm)": kalinliklar, "Isı kaybı (W)": [isi_kaybi_w(t) for t in kalinliklar]}),
                       x="Yalıtım (mm)", y="Isı kaybı (W)", markers=True, height=300)
     st.plotly_chart(fig_isi, width="stretch")
-    st.caption("Not: Tambur kapak (uç) yüzeylerinden olan kayıp bu modelde ihmal edilmiştir (ME-3 raporu ile aynı varsayım).")
+    st.caption("Not: Gövde ve iki uç kapak dahildir (ME-3 güncel modeli). Hava ve buharlaşma kaybı, mil ve kapı köprüleri bu grafikte yoktur.")
